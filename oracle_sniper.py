@@ -292,6 +292,7 @@ def wait_until_running(compute, instance_id, timeout=600):
 log(f"GitHub runner UTC: {datetime.datetime.now(datetime.timezone.utc).isoformat()}")
 
 def run():
+    log(f"OCI SDK version: {oci.__version__}")
     identity = oci.identity.IdentityClient(OCI_CONFIG)
     try:
         user = identity.get_user(OCI_CONFIG["user"]).data
