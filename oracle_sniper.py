@@ -11,6 +11,7 @@ it logs goes through redact(), and the sensitive details are sent only by email.
 
 All configuration comes from environment variables (see README.md).
 """
+import datetime
 
 import os
 import re
@@ -288,10 +289,12 @@ def wait_until_running(compute, instance_id, timeout=600):
 # --------------------------------------------------------------------------- #
 # Main
 # --------------------------------------------------------------------------- #
-
+log(f"GitHub runner UTC: {datetime.datetime.now(datetime.timezone.utc).isoformat()}")
 
 def run():
     identity = oci.identity.IdentityClient(OCI_CONFIG)
+    identity.get_user(OCI_CONFIG["user"])
+    log("OCI authentication successful")
     compute = oci.core.ComputeClient(OCI_CONFIG)
     network = oci.core.VirtualNetworkClient(OCI_CONFIG)
 
