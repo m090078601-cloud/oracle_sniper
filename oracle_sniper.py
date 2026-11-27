@@ -106,7 +106,9 @@ OCI_CONFIG = {
 }
 if env("OCI_KEY_PASSPHRASE"):
     OCI_CONFIG["pass_phrase"] = env("OCI_KEY_PASSPHRASE")
-
+log(f"Runtime user OCID suffix: {OCI_CONFIG['user'][-8:]}")
+log(f"Runtime tenancy OCID suffix: {OCI_CONFIG['tenancy'][-8:]}")
+log(f"Runtime region: {OCI_CONFIG['region']}")
 COMPARTMENT = env("OCI_COMPARTMENT_OCID", TENANCY)
 SSH_PUBLIC_KEY = env("SSH_PUBLIC_KEY", required=True)
 if "PRIVATE KEY" in SSH_PUBLIC_KEY or not SSH_PUBLIC_KEY.startswith(("ssh-", "ecdsa-")):
