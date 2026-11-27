@@ -293,8 +293,12 @@ log(f"GitHub runner UTC: {datetime.datetime.now(datetime.timezone.utc).isoformat
 
 def run():
     identity = oci.identity.IdentityClient(OCI_CONFIG)
-    identity.get_user(OCI_CONFIG["user"])
-    log("OCI authentication successful")
+    try:
+        user = identity.get_user(OCI_CONFIG["user"]).data
+        log(f"OCI AUTH SUCCESS: {user.name} | {user.lifecycle_state}")
+    except oci.exceptions.ServiceError as err:
+        log(f"OCI IDENTITY TEST FAILED: HTTP {err.status} | {err.code} | {err.message}")
+        raise
     compute = oci.core.ComputeClient(OCI_CONFIG)
     network = oci.core.VirtualNetworkClient(OCI_CONFIG)
 
