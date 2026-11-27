@@ -18,7 +18,8 @@ import smtplib
 import sys
 import time
 from email.message import EmailMessage
-
+from cryptography.hazmat.primitives import serialization
+import hashlib
 import oci
 
 IN_GITHUB = os.environ.get("GITHUB_ACTIONS") == "true"
@@ -138,6 +139,23 @@ EMAIL_TO = env("EMAIL_TO", SMTP_USER)
 
 NO_RETRY = oci.retry.NoneRetryStrategy()
 
+
+private_key = serialization.load_pem_private_key(
+    OCI_CONFIG["key_content"].encode(),
+    password=OCI_CONFIG.get("pass_phrase")
+)
+
+public_der = private_key.public_key().public_bytes(
+    serialization.Encoding.DER,
+    serialization.PublicFormat.SubjectPublicKeyInfo
+)
+
+calculated = hashlib.md5(public_der).hexdigest()
+calculated = ":".join(
+    calculated[i:i+2] for i in range(0, len(calculated), 2)
+)
+
+log(f"Private key matches fingerprint: {calculated.lower() == OCI_CONFIG['fingerprint'].lower()}")
 # --------------------------------------------------------------------------- #
 # Helpers
 # --------------------------------------------------------------------------- #
