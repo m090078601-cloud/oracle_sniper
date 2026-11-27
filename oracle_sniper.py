@@ -298,7 +298,10 @@ def run():
         user = identity.get_user(OCI_CONFIG["user"]).data
         log(f"OCI AUTH SUCCESS: {user.name} | {user.lifecycle_state}")
     except oci.exceptions.ServiceError as err:
-        log(f"OCI IDENTITY TEST FAILED: HTTP {err.status} | {err.code} | {err.message}")
+        log(f"HTTP: {err.status}")
+        log(f"Code: {err.code}")
+        log(f"Request ID: {err.headers.get('opc-request-id')}")
+        log(f"Response headers: {err.headers}")
         raise
     compute = oci.core.ComputeClient(OCI_CONFIG)
     network = oci.core.VirtualNetworkClient(OCI_CONFIG)
